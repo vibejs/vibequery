@@ -1,9 +1,10 @@
-import { createApp, effectScope } from '@usevibejs/ui';
+import { createApp, effectScope, ref } from '@usevibejs/ui';
 import { mountComposable } from '@usevibejs/ui/testing';
 import { focusManager, QueryObserver } from '@tanstack/query-core';
 import { describe, expect, it } from 'vitest';
 import { createVibeQueryPlugin, queryClientKey, useQueryClient } from './client.ts';
 import { VibeQueryError } from './errors.ts';
+import { queryOptions } from './options.ts';
 import { createTestClient, mountQuery, settle } from './test-utils.ts';
 import { useQuery } from './useQuery.ts';
 
@@ -82,6 +83,31 @@ describe('QueryClient plugin', () => {
     await settle();
     expect(calls).toBe(3);
     unsubscribe();
+  });
+
+  it('finds a query by a key that holds refs or getters', async () => {
+    const id = ref(1);
+    let calls = 0;
+    const user = queryOptions({
+      queryKey: ['user', id],
+      queryFn: async () => {
+        calls += 1;
+        return `user ${id.value}`;
+      },
+    });
+    const { client, result, unmount } = mountQuery(() => useQuery(user));
+    await settle();
+    expect(client.getQueryData(user.queryKey)).toBe('user 1');
+    await client.invalidateQueries({ queryKey: user.queryKey });
+    expect(calls).toBe(2);
+    client.setQueryData(['user', () => id.value], 'changed');
+    expect(result.data).toBe('changed');
+    unmount();
+    id.value = 2;
+    await client.prefetchQuery(user);
+    const cache = client.getQueryCache();
+    expect(cache.find({ queryKey: user.queryKey })?.queryKey).toEqual(['user', 2]);
+    expect(cache.getAll()).toHaveLength(2);
   });
 
   it('keeps two plugins on independent caches', async () => {

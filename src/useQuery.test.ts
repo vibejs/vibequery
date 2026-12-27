@@ -98,6 +98,26 @@ describe('useQuery', () => {
     mounted.unmount();
   });
 
+  it('reads getters at any depth of a query key', async () => {
+    const id = ref('a');
+    const mounted = mountQuery(() =>
+      useQuery({
+        queryKey: ['row', () => id.value, { tabs: [() => id.value] }],
+        queryFn: async () => id.value,
+      }),
+    );
+    await settle();
+    id.value = 'b';
+    await settle();
+    expect(mounted.result.data).toBe('b');
+    const queries = mounted.client.getQueryCache().getAll();
+    expect(queries.map((query) => query.queryKey)).toEqual([
+      ['row', 'a', { tabs: ['a'] }],
+      ['row', 'b', { tabs: ['b'] }],
+    ]);
+    mounted.unmount();
+  });
+
   it('supports conditional, dependent, selected, placeholder, and initial data', async () => {
     const enabled = ref(false);
     const userId = ref<number | null>(null);
@@ -313,6 +333,11 @@ describe('useQuery', () => {
         useQuery([] as never);
       }),
     ).toThrow(/object/);
+    expect(() =>
+      expectSetupError(() => {
+        useQuery({ queryKey: ['row', (id: string) => id], queryFn: async () => 1 });
+      }),
+    ).toThrow(/`queryKey` contains a function with a parameter/);
     const bag = Object.create(null) as {
       queryKey: readonly string[];
       queryFn: () => Promise<number>;

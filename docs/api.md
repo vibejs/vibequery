@@ -4,7 +4,7 @@
 
 `createVibeQueryPlugin(client | { queryClient, queryClientConfig })` returns one plugin. `install` mounts the client, provides it, and unmounts it with the app. `useQueryClient()` reads that client. Pass an existing client to override the injected one.
 
-`QueryClient` is the Query Core class. Construct it yourself when the app needs custom defaults, then pass that instance to the plugin.
+`QueryClient` is the Query Core class, which also reads refs and getters in query keys. Construct it yourself when the app needs custom defaults, then pass that instance to the plugin.
 
 ## Queries
 

@@ -38,7 +38,10 @@ export type UseQueryOptions<
   TError = DefaultError,
   TData = TQueryFnData,
   TQueryKey extends QueryKey = QueryKey,
-> = ReactiveFields<QueryObserverOptions<TQueryFnData, TError, TData, TQueryFnData, TQueryKey>> & {
+> = Omit<
+  ReactiveFields<QueryObserverOptions<TQueryFnData, TError, TData, TQueryFnData, TQueryKey>>,
+  'queryKey'
+> & {
   readonly queryKey: MaybeRefOrGetter<TQueryKey>;
 };
 
@@ -49,8 +52,9 @@ export type UseInfiniteQueryOptions<
   TData = InfiniteData<TQueryFnData>,
   TQueryKey extends QueryKey = QueryKey,
   TPageParam = unknown,
-> = ReactiveFields<
-  InfiniteQueryObserverOptions<TQueryFnData, TError, TData, TQueryKey, TPageParam>
+> = Omit<
+  ReactiveFields<InfiniteQueryObserverOptions<TQueryFnData, TError, TData, TQueryKey, TPageParam>>,
+  'queryKey'
 > & {
   readonly queryKey: MaybeRefOrGetter<TQueryKey>;
 };

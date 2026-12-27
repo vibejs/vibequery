@@ -1,4 +1,10 @@
-import type { DataTag, DefaultError, InfiniteData, QueryKey } from '@tanstack/query-core';
+import type {
+  DataTag,
+  DefaultError,
+  InfiniteData,
+  QueryKey,
+  QueryObserverOptions,
+} from '@tanstack/query-core';
 import type { UseInfiniteQueryOptions, UseQueryOptions } from './types.ts';
 
 /**
@@ -12,13 +18,24 @@ export function queryOptions<
   TData = TQueryFnData,
   TQueryKey extends QueryKey = QueryKey,
 >(
+  options: QueryObserverOptions<TQueryFnData, TError, TData, TQueryFnData, TQueryKey> & {
+    readonly queryKey: TQueryKey;
+  },
+): QueryObserverOptions<TQueryFnData, TError, TData, TQueryFnData, TQueryKey> & {
+  readonly queryKey: DataTag<TQueryKey, TQueryFnData, TError>;
+};
+export function queryOptions<
+  TQueryFnData = unknown,
+  TError = DefaultError,
+  TData = TQueryFnData,
+  TQueryKey extends QueryKey = QueryKey,
+>(
   options: UseQueryOptions<TQueryFnData, TError, TData, TQueryKey>,
 ): UseQueryOptions<TQueryFnData, TError, TData, TQueryKey> & {
   readonly queryKey: DataTag<TQueryKey, TQueryFnData, TError>;
-} {
-  return options as UseQueryOptions<TQueryFnData, TError, TData, TQueryKey> & {
-    readonly queryKey: DataTag<TQueryKey, TQueryFnData, TError>;
-  };
+};
+export function queryOptions(options: object): object {
+  return options;
 }
 
 /** The infinite-query counterpart of {@link queryOptions}. */
