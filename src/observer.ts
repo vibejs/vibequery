@@ -1,4 +1,11 @@
-import { onScopeDispose, shallowReadonly, shallowRef, watch, type ShallowRef } from '@usevibejs/ui';
+import {
+  onScopeDispose,
+  shallowReadonly,
+  shallowRef,
+  triggerRef,
+  watch,
+  type ShallowRef,
+} from '@usevibejs/ui';
 import type { QueryKey } from '@tanstack/query-core';
 import { VibeQueryError } from './errors.ts';
 import { resolveOptions } from './resolve.ts';
@@ -28,14 +35,14 @@ export function useObserverResult<TResult extends object>(
   };
   const observer = create(read());
   const unsubscribe = observer.subscribe(() => {
-    version.value += 1;
+    triggerRef(version);
   });
   onScopeDispose(unsubscribe);
   watch(
     read,
     (options) => {
       observer.setOptions(options as never);
-      version.value += 1;
+      triggerRef(version);
     },
     { flush: 'sync' },
   );

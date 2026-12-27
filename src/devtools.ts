@@ -1,4 +1,4 @@
-import { onScopeDispose, shallowReadonly, shallowRef } from '@usevibejs/ui';
+import { onScopeDispose, shallowReadonly, shallowRef, triggerRef } from '@usevibejs/ui';
 import type { Mutation, Query, QueryClient } from '@tanstack/query-core';
 import { assertScope, useQueryClient } from './client.ts';
 
@@ -113,7 +113,7 @@ export function useQueryDevtools(): QueryDevtools {
       detail: detailFor(event, scope),
     });
     if (events.length > MAX_EVENTS) events.splice(0, events.length - MAX_EVENTS);
-    version.value += 1;
+    triggerRef(version);
   };
 
   const unsubscribeQuery = client.getQueryCache().subscribe((event) => {
@@ -142,7 +142,7 @@ export function useQueryDevtools(): QueryDevtools {
     },
     clearEvents() {
       events.length = 0;
-      version.value += 1;
+      triggerRef(version);
     },
   });
 }

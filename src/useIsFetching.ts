@@ -2,6 +2,7 @@ import {
   computed,
   onScopeDispose,
   shallowRef,
+  triggerRef,
   type ComputedRef,
   type MaybeRefOrGetter,
 } from '@usevibejs/ui';
@@ -16,7 +17,7 @@ function useCacheCount(
   const version = shallowRef(0);
   const count = computed(() => read(version));
   const unsubscribe = subscribe(() => {
-    version.value += 1;
+    triggerRef(version);
   });
   onScopeDispose(unsubscribe);
   return count;
