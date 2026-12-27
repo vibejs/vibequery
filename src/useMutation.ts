@@ -9,23 +9,30 @@ import {
 } from '@tanstack/query-core';
 import { assertScope, useQueryClient } from './client.ts';
 import { useObserverResult } from './observer.ts';
+import type { MaybeApiResult } from './result.ts';
+
+type Mutate<TData, TError, TVariables, TOnMutateResult> = MutationObserverResult<
+  TData,
+  TError,
+  TVariables,
+  TOnMutateResult
+>['mutate'];
+
+// Distributes over the union of results, so that a check of `status` still narrows `data`.
+type WithoutMutate<T> = T extends unknown ? Omit<T, 'mutate'> : never;
 
 export type UseMutationReturn<
   TData = unknown,
   TError = DefaultError,
   TVariables = void,
   TOnMutateResult = unknown,
-> = MutationObserverResult<TData, TError, TVariables, TOnMutateResult> & {
-  /**
-   * Runs the mutation and resolves with its data, or rejects with its error.
-   * `mutate` is the same function: Query Core's observer method returns a promise.
-   */
-  readonly mutateAsync: MutationObserverResult<
-    TData,
-    TError,
-    TVariables,
-    TOnMutateResult
-  >['mutate'];
+> = WithoutMutate<MutationObserverResult<TData, TError, TVariables, TOnMutateResult>> & {
+  /** Runs the mutation. A failure is in `error`; it does not throw or reject. */
+  readonly mutate: (
+    ...args: Parameters<Mutate<TData, TError, TVariables, TOnMutateResult>>
+  ) => void;
+  /** Runs the mutation and resolves with its data, or rejects with its error. */
+  readonly mutateAsync: Mutate<TData, TError, TVariables, TOnMutateResult>;
 };
 
 /**
@@ -44,7 +51,7 @@ export type UseMutationOptions<
   readonly mutationFn?: (
     variables: TVariables,
     context: MutationFunctionContext,
-  ) => TData | Promise<TData>;
+  ) => MaybeApiResult<TData> | Promise<MaybeApiResult<TData>>;
   readonly mutationKey?: MaybeRefOrGetter<MutationKey>;
 };
 
@@ -71,5 +78,5 @@ export function useMutation<
         client,
         resolved as MutationObserverOptions<TData, TError, TVariables, TOnMutateResult>,
       ),
-  ) as UseMutationReturn<TData, TError, TVariables, TOnMutateResult>;
+  ) as unknown as UseMutationReturn<TData, TError, TVariables, TOnMutateResult>;
 }

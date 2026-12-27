@@ -1,6 +1,7 @@
 import { flushPromises, mount } from '@usevibejs/ui/testing';
 import { QueryClient, createVibeQueryPlugin } from '@usevibejs/query';
 import { describe, expect, it } from 'vitest';
+import ContractFetch from '../src/examples/ContractFetch.vibe';
 import Search from '../src/examples/Search.vibe';
 import Users from '../src/examples/Users.vibe';
 
@@ -24,6 +25,21 @@ describe('gallery', () => {
     await wrapper.get('input').setValue('grace');
     await flushPromises();
     expect(wrapper.text()).toContain('Grace Hopper');
+    wrapper.unmount();
+  });
+
+  it('shows the failure of a contract call, and loads the profile again after a success', async () => {
+    const wrapper = mount(ContractFetch, { plugins: [plugin()] });
+    await flushPromises();
+    expect(wrapper.text()).toContain('Ada Lovelace, Mathematician');
+    await wrapper.get('form').trigger('submit');
+    await flushPromises();
+    expect(wrapper.get('[role="alert"]').text()).toBe('Enter a name');
+    await wrapper.get('input').setValue('Ada Byron');
+    await wrapper.get('form').trigger('submit');
+    await flushPromises();
+    expect(wrapper.text()).toContain('Ada Byron, Mathematician');
+    expect(wrapper.find('[role="alert"]').exists()).toBe(false);
     wrapper.unmount();
   });
 });

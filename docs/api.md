@@ -4,7 +4,7 @@
 
 `createVibeQueryPlugin(client | { queryClient, queryClientConfig })` returns one plugin. `install` mounts the client, provides it, and unmounts it with the app. `useQueryClient()` reads that client. Pass an existing client to override the injected one.
 
-`QueryClient` is the Query Core class, which also reads refs and getters in query keys. Construct it yourself when the app needs custom defaults, then pass that instance to the plugin.
+`QueryClient` is the Query Core class, which also reads refs and getters in query keys, opens the results of contract calls in mutations, and loads stale queries again after a [contract call](./contract.md#change-data). Construct it yourself when the app needs custom defaults, then pass that instance to the plugin.
 
 ## Queries
 
@@ -18,11 +18,11 @@
 
 ## Mutations
 
-`useMutation(options)` returns the observer result plus `mutateAsync`, which is the same function as `mutate`. `mutationFn` may return a value or a promise. `optimisticMutation({ queryClient, mutationFn, queryKey, update, invalidate })` cancels the query, snapshots it, writes the optimistic value, rolls back on error, and invalidates on settle unless `invalidate` is `false`.
+`useMutation(options)` returns the observer result, with two functions that start the mutation: `mutate` returns nothing, and `mutateAsync` returns a promise that rejects on a failure. `mutationFn` may return a value, a promise, or the result of a contract call. `optimisticMutation({ queryClient, mutationFn, queryKey, update, invalidate })` cancels the query, snapshots it, writes the optimistic value, rolls back on error, and invalidates on settle unless `invalidate` is `false`.
 
 ## Contract
 
-`@usevibejs/query/contract` exports `fromApiResult`, `unwrapApiResult`, and `ApiResultError`. A failed `ApiResult` becomes a thrown `ApiResultError` with `problem`, `response`, `code`, and `status`.
+`@usevibejs/query/contract` exports `routeQuery`, `fromApiResult`, `unwrapApiResult`, and `ApiResultError`. `routeQuery(call, input)` returns the key `[method, path, input]`, the function, and the types of a query for a GET route. A failed `ApiResult` becomes a thrown `ApiResultError` with `problem`, `response`, `code`, and `status`.
 
 ## Devtools
 

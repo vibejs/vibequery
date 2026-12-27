@@ -15,8 +15,13 @@ which field returned a promise. Fetch in `queryFn` or `mutationFn`.
 **Forgetting `signal`.** `cancelQueries` and key changes abort the request only after `queryFn`
 reads `context.signal`.
 
-**Expecting a contract call to throw.** `createClient` resolves `{ ok: false }` for HTTP and
-network failures. Use `fromApiResult` when that failure should be a query error.
+**Expecting a contract call to throw in `queryFn`.** `createClient` resolves `{ ok: false }` for HTTP
+and network failures. Use `routeQuery`, or `fromApiResult` in your own function. A mutation opens the
+result itself.
+
+**A contract call without the signal of its query.** `invalidates` then does not reach the query, and
+the page keeps old data after a change. `routeQuery` passes the signal. In your own function, write
+`({ signal }) => fromApiResult(api.todos.list(undefined, { signal }))`.
 
 **Installing two copies of Query Core.** Import `QueryClient` from `@usevibejs/query`.
 

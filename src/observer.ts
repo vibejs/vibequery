@@ -78,8 +78,10 @@ function expose<TResult extends object>(
     }
   }
   if (typeof target.mutate === 'function') {
-    const mutate = target.mutate as (...args: readonly unknown[]) => unknown;
-    target.mutateAsync = (...args: readonly unknown[]) => mutate(...args);
+    const mutateAsync = target.mutate as (...args: readonly unknown[]) => Promise<unknown>;
+    target.mutateAsync = mutateAsync;
+    // The caller of `mutate` reads the failure from `error`, so its promise has nobody to catch it.
+    target.mutate = (...args: readonly unknown[]) => void mutateAsync(...args).catch(() => {});
   }
   return shallowReadonly(target) as TResult;
 }

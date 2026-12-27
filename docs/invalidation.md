@@ -9,6 +9,9 @@ await client.invalidateQueries({ queryKey: ['todos'] });
 The filter matches queries whose key starts with the filter key. `{ queryKey: ['todos'] }` matches
 `['todos']` and `['todos', 1]`. It does not match a shorter key.
 
+A route of a vibe.js contract names the reads that it makes stale in `invalidates`. The client then
+invalidates their queries [by itself](./contract.md#change-data).
+
 `optimisticMutation` invalidates on settle by default, so a successful write is replaced by the
 server response. Set `invalidate: false` when the mutation response is already the cache value you
 want to keep.

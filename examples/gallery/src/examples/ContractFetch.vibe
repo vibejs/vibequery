@@ -1,25 +1,23 @@
 <script setup lang="ts">
 import { ref } from '@usevibejs/ui';
-import { ApiResultError, fromApiResult } from '@usevibejs/query/contract';
-import { useQuery } from '@usevibejs/query';
+import { routeQuery } from '@usevibejs/query/contract';
+import { useMutation, useQuery } from '@usevibejs/query';
 import Button from '@vibecn/Button.vibe';
 import Card from '@vibecn/Card.vibe';
 import CardContent from '@vibecn/CardContent.vibe';
 import CardHeader from '@vibecn/CardHeader.vibe';
 import CardTitle from '@vibecn/CardTitle.vibe';
+import Input from '@vibecn/Input.vibe';
 import { directoryApi } from '../directory.ts';
 
 const id = ref('ada');
-const profile = useQuery({
-  queryKey: ['contract-profile', id],
-  queryFn: ({ signal }) => fromApiResult(directoryApi.one({ params: { id: id.value } }, { signal })),
+const name = ref('');
+const profile = useQuery(() => routeQuery(directoryApi.one, { params: { id: id.value } }));
+// The contract says that `rename` makes `one` stale, so the profile loads again by itself.
+const rename = useMutation({
+  mutationFn: (next: string) =>
+    directoryApi.rename({ params: { id: id.value }, body: { name: next } }),
 });
-
-function code(): string {
-  const error = profile.error;
-  if (error instanceof ApiResultError) return error.code;
-  return error?.message ?? 'Request failed';
-}
 </script>
 
 <template>
@@ -33,8 +31,17 @@ function code(): string {
         <Button type="button" :variant="id === 'missing' ? 'default' : 'outline'" @click="id = 'missing'">Missing</Button>
       </div>
       <p v-if="profile.isPending">Loading the profile</p>
-      <p v-else-if="profile.isError" role="alert">{{ code() }}</p>
-      <p v-else>{{ profile.data?.name }}, {{ profile.data?.role }}</p>
+      <p v-else-if="profile.isError" role="alert">
+        {{ profile.error.code === 'PERSON_NOT_FOUND' ? 'No such person' : profile.error.message }}
+      </p>
+      <template v-else>
+        <p>{{ profile.data.name }}, {{ profile.data.role }}</p>
+        <form class="flex gap-2" @submit.prevent="rename.mutate(name.trim())">
+          <Input v-model="name" aria-label="New name" />
+          <Button type="submit" :disabled="rename.isPending">Rename</Button>
+        </form>
+        <p v-if="rename.isError" role="alert">{{ rename.error.message }}</p>
+      </template>
     </CardContent>
   </Card>
 </template>

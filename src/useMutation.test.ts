@@ -109,6 +109,12 @@ describe('useMutation', () => {
     failed.unmount();
   });
 
+  it('rejects a mutation without a function', async () => {
+    const mounted = mountQuery(() => useMutation({ mutationKey: ['nothing'] }));
+    await expect(mounted.result.mutateAsync()).rejects.toThrow('No mutationFn found');
+    mounted.unmount();
+  });
+
   it('retries a mutation on a controlled clock', async () => {
     vi.useFakeTimers();
     try {

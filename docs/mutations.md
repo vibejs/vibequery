@@ -11,9 +11,12 @@ save.mutate({ name: 'Ada' });
 await save.mutateAsync({ name: 'Ada' });
 ```
 
-`mutationFn` may return a value or a promise. `mutate` and `mutateAsync` are the same function:
-Query Core's method returns a promise and rejects when the mutation fails. Attach a catch if you do
-not await it.
+`mutationFn` may return a value or a promise. It may also return the result of a
+[contract call](./contract.md#change-data): a failure makes the mutation fail, and `data` is the data
+of a success.
+
+`mutate` starts the mutation and returns nothing. A failure is in `error` and does not throw.
+`mutateAsync` returns a promise with the data, which rejects when the mutation fails: catch it.
 
 The result reports `idle`, `pending`, `success`, and `error`, plus `variables`, `data`, `error`,
 `failureCount`, and `isPaused`. `reset()` returns it to `idle`.

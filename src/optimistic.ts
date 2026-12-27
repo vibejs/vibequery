@@ -1,10 +1,5 @@
-import type {
-  DefaultError,
-  MutationFunction,
-  MutationObserverOptions,
-  QueryClient,
-  QueryKey,
-} from '@tanstack/query-core';
+import type { DefaultError, QueryClient, QueryKey } from '@tanstack/query-core';
+import type { UseMutationOptions } from './useMutation.ts';
 
 /** The cache snapshot `optimisticMutation` restores when the mutation fails. */
 export interface OptimisticContext<TQuery> {
@@ -14,7 +9,7 @@ export interface OptimisticContext<TQuery> {
 
 export interface OptimisticMutationOptions<TData, TVariables, TQuery> {
   readonly queryClient: QueryClient;
-  readonly mutationFn: MutationFunction<TData, TVariables>;
+  readonly mutationFn: UseMutationOptions<TData, DefaultError, TVariables>['mutationFn'];
   /** A key, or a function of the mutation variables when the target query depends on them. */
   readonly queryKey: QueryKey | ((variables: TVariables) => QueryKey);
   /** Returns the cache value to show until the mutation settles. */
@@ -39,7 +34,7 @@ export function optimisticMutation<
   TError = DefaultError,
 >(
   options: OptimisticMutationOptions<TData, TVariables, TQuery>,
-): MutationObserverOptions<TData, NoInfer<TError>, TVariables, OptimisticContext<TQuery>> {
+): UseMutationOptions<TData, NoInfer<TError>, TVariables, OptimisticContext<TQuery>> {
   const keyFor = (variables: TVariables): QueryKey =>
     typeof options.queryKey === 'function' ? options.queryKey(variables) : options.queryKey;
   const restored = new WeakSet<object>();

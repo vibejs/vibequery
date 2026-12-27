@@ -10,4 +10,6 @@ Option resolution tracks refs, computeds, and zero-argument getters on a fixed f
 
 The client is provided with an `InjectionKey`. `mount` and `unmount` are reference counted by Query Core, so two apps can share one client only when they share one plugin instance. Unmounting the app does not clear the cache.
 
-`src/contract.ts` and `src/devtools.ts` are separate build entries. The main entry does not import them.
+`QueryClient` learns which contract calls a query makes from the signal that it gives to `queryFn`: the contract client hands each call to the function that the signal has under `Symbol.for('vibejs.call')`. `routeQuery` marks its function with the call, so a query with data from the server is known before it loads. While an application has the client, it listens to `onStale` of these calls. Changes that finish together are collected in a microtask and invalidate their queries once.
+
+`src/contract.ts` and `src/devtools.ts` are separate build entries. The main entry does not import them. It shares `src/result.ts` with the contract entry, which does not import `@usevibejs/contract`.

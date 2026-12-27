@@ -39,6 +39,10 @@ const add = useMutation({
 });
 ```
 
+When `mutationFn` calls a contract route whose `invalidates` names the query, pass
+`invalidate: false`. The client loads the query again after the call, and a second invalidation would
+only start that load over.
+
 Your own `onSettled` replaces the invalidation. The rollback stays, unless you replace both.
 
 `queryKey` may be an array or a function of the variables. The snapshot is the value at the start

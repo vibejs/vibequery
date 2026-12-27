@@ -15,8 +15,8 @@ const name = useQuery({
 `queryOptions` and `infiniteQueryOptions` return the same object and brand `queryKey` with
 `DataTag`, so `fetchQuery` and `useQuery` can share one definition.
 
-`useMutation` infers variables from `mutationFn` and allows that function to return `TData` or
-`Promise<TData>`. `useQueries` is heterogeneous: `combine` is the supported way to name the combined
+`useMutation` infers variables from `mutationFn` and allows that function to return `TData`,
+`Promise<TData>`, or the result of a [contract call](./contract.md#change-data) with `TData`. `useQueries` is heterogeneous: `combine` is the supported way to name the combined
 value. Without it, `results` is an array of query results.
 
 Public types do not use `any`. The implementation casts resolved options at the Query Core boundary

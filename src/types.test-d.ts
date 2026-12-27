@@ -1,3 +1,5 @@
+import { createClient, defineContract, get, post } from '@usevibejs/contract';
+import { routeQuery } from './contract.ts';
 import {
   QueryClient,
   queryOptions,
@@ -55,6 +57,41 @@ const pages = useInfiniteQuery({
 });
 const first: number | undefined = pages.data?.pages[0];
 
+interface Item {
+  readonly id: number;
+}
+declare const Item: {
+  readonly '~standard': {
+    readonly version: 1;
+    readonly vendor: string;
+    readonly validate: (value: unknown) => { readonly value: Item };
+    readonly types?: { readonly input: Item; readonly output: Item };
+  };
+};
+const items = defineContract('/items', {
+  one: get('/:id', { access: 'public', response: Item, errors: { ITEM_NOT_FOUND: 404 } }),
+  add: post('/', { access: 'public', body: Item, response: Item, invalidates: ['one'] }),
+});
+const api = createClient(items, { baseUrl: '/api' });
+
+const item = useQuery(() => routeQuery(api.one, { params: { id: 1 } }));
+const itemId: number | undefined = item.data?.id;
+const isMissing = item.error?.code === 'ITEM_NOT_FOUND';
+// @ts-expect-error the route does not declare this code
+const isTypo = item.error?.code === 'ITEM_NOT_FUOND';
+const cachedItem = new QueryClient().getQueryData(
+  routeQuery(api.one, { params: { id: 1 } }).queryKey,
+)?.id;
+// @ts-expect-error the route has a param
+routeQuery(api.one);
+// @ts-expect-error the route changes data
+routeQuery(api.add, { body: { id: 1 } });
+
+const add = useMutation({ mutationFn: (newId: number) => api.add({ body: { id: newId } }) });
+const addedId: number | undefined = add.data?.id;
+const nothing: void = add.mutate(1);
+const added: Promise<{ id: number }> = add.mutateAsync(1);
+
 useQuery({
   // @ts-expect-error queryKey must be an array
   queryKey: 'user',
@@ -69,3 +106,10 @@ void count;
 void skippedData;
 void title;
 void first;
+void itemId;
+void isMissing;
+void isTypo;
+void cachedItem;
+void addedId;
+void nothing;
+void added;

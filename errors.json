@@ -45,5 +45,14 @@
       "To follow a changing value, put a ref or a getter without parameters in the key: `['user', () => props.id]`."
     ],
     "docs": "https://github.com/vibejs/vibequery/blob/main/docs/queries.md"
+  },
+  "QUERY006": {
+    "title": "Contract call without the signal of its query",
+    "message": "A query has the data of a contract call that did not get `signal`, so the client cannot see which route it read. A change that makes the data stale does not load the query again.",
+    "fixes": [
+      "Read the route with `routeQuery()`: `useQuery(() => routeQuery(api.todos.list))`.",
+      "With an own `queryFn`, pass its signal to the call: `({ signal }) => fromApiResult(api.todos.list(undefined, { signal }))`."
+    ],
+    "docs": "https://github.com/vibejs/vibequery/blob/main/docs/contract.md"
   }
 }

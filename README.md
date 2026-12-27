@@ -58,7 +58,7 @@ stable. Destructuring it copies the current values and those copies do not updat
 | Import                                         | Purpose                                      |
 | ---------------------------------------------- | -------------------------------------------- |
 | `@usevibejs/query`                             | Client, composables, cache helpers           |
-| `@usevibejs/query/contract`                    | Turn a failed `ApiResult` into a query error |
+| `@usevibejs/query/contract`                    | Queries for the routes of a vibe.js contract |
 | `@usevibejs/query/devtools`                    | Cache inspection composable                  |
 | `@usevibejs/query/devtools/QueryDevtools.vibe` | Devtools panel                               |
 
