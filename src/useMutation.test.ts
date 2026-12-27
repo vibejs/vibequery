@@ -1,4 +1,4 @@
-import { ref } from '@usevibejs/ui';
+import { ref, watchEffect } from '@usevibejs/ui';
 import { describe, expect, it, vi } from 'vitest';
 import { optimisticMutation } from './optimistic.ts';
 import { createTestClient, deferred, mountQuery, settle } from './test-utils.ts';
@@ -40,6 +40,26 @@ describe('useMutation', () => {
     expect(mounted.result.sync.data).toBe('ADA');
     label.value = 'update';
     await settle();
+    mounted.unmount();
+  });
+
+  it('does not run an effect again because it called a command', async () => {
+    let runs = 0;
+    const mounted = mountQuery(() => {
+      useIsMutating();
+      const list = useQuery({ queryKey: ['todos'], queryFn: async () => 1 });
+      const save = useMutation({ mutationFn: async (value: number) => value });
+      watchEffect(() => {
+        runs += 1;
+        if (runs > 5) return;
+        void save.mutate(runs);
+        void list.refetch();
+      });
+      return save;
+    });
+    await settle();
+    expect(mounted.result.data).toBe(1);
+    expect(runs).toBe(1);
     mounted.unmount();
   });
 
