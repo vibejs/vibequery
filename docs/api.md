@@ -18,7 +18,7 @@
 
 ## Mutations
 
-`useMutation(options)` returns the observer result plus `mutateAsync`, which is the same function as `mutate`. `mutationFn` may return a value or a promise. `optimisticMutation({ queryClient, keyFor, updater, invalidate })` cancels the query, snapshots it, writes the optimistic value, rolls back on error, and invalidates on settle unless `invalidate` is `false`.
+`useMutation(options)` returns the observer result plus `mutateAsync`, which is the same function as `mutate`. `mutationFn` may return a value or a promise. `optimisticMutation({ queryClient, mutationFn, queryKey, update, invalidate })` cancels the query, snapshots it, writes the optimistic value, rolls back on error, and invalidates on settle unless `invalidate` is `false`.
 
 ## Contract
 

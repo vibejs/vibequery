@@ -257,4 +257,69 @@ describe('useMutation', () => {
     query.unmount();
     mutation.unmount();
   });
+
+  it.each([true, false])(
+    'removes an optimistic value that was never saved (invalidate: %s)',
+    async (invalidate) => {
+      const client = createTestClient();
+      client.setQueryData(['todos', 1], 'saved');
+      const gate = deferred<string>();
+      const query = mountQuery(
+        () =>
+          useQuery({
+            queryKey: ['todos'],
+            queryFn: (): Promise<string[]> => Promise.reject(new Error('offline')),
+          }),
+        client,
+      );
+      await settle();
+      const mutation = mountQuery(
+        () =>
+          useMutation(
+            optimisticMutation<string, string, string[]>({
+              queryClient: client,
+              queryKey: ['todos'],
+              mutationFn: () => gate.promise,
+              update: (current, title) => [...(current ?? []), title],
+              invalidate,
+            }),
+          ),
+        client,
+      );
+      const saving = mutation.result.mutateAsync('new');
+      await settle();
+      expect(query.result.data).toEqual(['new']);
+      gate.reject(new Error('refused'));
+      await expect(saving).rejects.toThrow('refused');
+      await settle();
+      expect(query.result.data).toBeUndefined();
+      expect(query.result.error).toEqual(new Error('offline'));
+      expect(client.getQueryData(['todos', 1])).toBe('saved');
+      query.unmount();
+      mutation.unmount();
+    },
+  );
+
+  it.each(['onError', 'onSettled'])('rolls back when the caller replaces %s', async (name) => {
+    const client = createTestClient();
+    client.setQueryData(['name'], 'old');
+    const callback = vi.fn<() => void>();
+    const mutation = mountQuery(
+      () =>
+        useMutation({
+          ...optimisticMutation<string, string, string>({
+            queryClient: client,
+            queryKey: ['name'],
+            mutationFn: () => Promise.reject(new Error('refused')),
+            update: (_current, value) => value,
+          }),
+          [name]: callback,
+        }),
+      client,
+    );
+    await expect(mutation.result.mutateAsync('new')).rejects.toThrow('refused');
+    expect(callback).toHaveBeenCalledOnce();
+    expect(client.getQueryData(['name'])).toBe('old');
+    mutation.unmount();
+  });
 });

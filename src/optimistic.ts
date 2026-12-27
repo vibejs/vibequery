@@ -42,6 +42,16 @@ export function optimisticMutation<
 ): MutationObserverOptions<TData, TError, TVariables, OptimisticContext<TQuery>> {
   const keyFor = (variables: TVariables): QueryKey =>
     typeof options.queryKey === 'function' ? options.queryKey(variables) : options.queryKey;
+  const restored = new WeakSet<object>();
+  // `onError` and `onSettled` both call this, because a caller may replace one of them.
+  const restore = (context: OptimisticContext<TQuery>): void => {
+    if (restored.has(context)) return;
+    restored.add(context);
+    const { previous, queryKey } = context;
+    // Query Core ignores `undefined` as data, so a query that had no data starts again.
+    if (previous === undefined) void options.queryClient.resetQueries({ queryKey, exact: true });
+    else options.queryClient.setQueryData(queryKey, previous);
+  };
 
   return {
     mutationFn: options.mutationFn,
@@ -55,10 +65,12 @@ export function optimisticMutation<
       return { previous, queryKey };
     },
     onError(_error, _variables, context) {
-      if (context) options.queryClient.setQueryData(context.queryKey, context.previous);
+      if (context) restore(context);
     },
-    onSettled(_data, _error, _variables, context) {
-      if (options.invalidate === false || !context) return;
+    onSettled(_data, error, _variables, context) {
+      if (!context) return;
+      if (error !== null) restore(context);
+      if (options.invalidate === false) return;
       return options.queryClient.invalidateQueries({ queryKey: context.queryKey });
     },
   };
