@@ -1,6 +1,6 @@
 // The names that the examples of the docs use without a declaration.
 import type * as query from '@usevibejs/query';
-import type { Ref } from '@usevibejs/ui';
+import type { InjectionKey, Ref } from '@usevibejs/ui';
 import type { directoryApi } from './src/directory.ts';
 
 declare global {
@@ -26,7 +26,11 @@ declare global {
   const useMutation: typeof query.useMutation;
   const useQuery: typeof query.useQuery;
 
-  const api: { readonly directory: typeof directoryApi };
+  interface Api {
+    readonly directory: typeof directoryApi;
+  }
+  const API: InjectionKey<Api>;
+  const api: Api;
   const client: query.QueryClient;
   const filter: Ref<string>;
   const id: Ref<string>;
@@ -34,6 +38,7 @@ declare global {
   const person: { readonly data: User | undefined };
   const next: User;
 
+  function createApi(fetch?: typeof globalThis.fetch, baseUrl?: string): Api;
   function createTodo(title: string): Promise<Todo>;
   function fetchPage(page: number, signal: AbortSignal): Promise<Page>;
   function fetchProjects(personId: string, signal: AbortSignal): Promise<readonly string[]>;

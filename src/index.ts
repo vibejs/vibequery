@@ -1,6 +1,7 @@
 export { VibeQueryError } from './errors.ts';
 export {
   createVibeQueryPlugin,
+  hydrate,
   QueryCache,
   QueryClient,
   queryClientKey,
@@ -30,7 +31,6 @@ export {
   dehydrate,
   focusManager,
   hashKey,
-  hydrate,
   isCancelledError,
   keepPreviousData,
   matchMutation,
@@ -50,6 +50,7 @@ export type {
   DefinedQueryObserverResult,
   FetchNextPageOptions,
   FetchPreviousPageOptions,
+  HydrateOptions,
   InfiniteData,
   InfiniteQueryObserverResult,
   InvalidateOptions,

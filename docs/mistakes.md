@@ -25,6 +25,9 @@ the page keeps old data after a change. `routeQuery` passes the signal. In your 
 
 **Installing two copies of Query Core.** Import `QueryClient` from `@usevibejs/query`.
 
+**A client at the top of a server module.** All visitors share its cache. Create a client for each
+[request](./server-rendering.md).
+
 **A shared client is not a global.** Create the plugin with the client you want. Apps that do not
 receive that plugin have an empty injection context, and `useQueryClient()` throws.
 

@@ -6,8 +6,11 @@ import {
   type Plugin,
 } from '@usevibejs/ui';
 import {
+  hydrate as coreHydrate,
   QueryCache as CoreQueryCache,
   QueryClient as CoreQueryClient,
+  type DehydratedState,
+  type HydrateOptions,
   type Query,
   type QueryClientConfig,
   type QueryFilters,
@@ -231,4 +234,12 @@ export function assertScope(hook: string): void {
       `${hook}() must be called inside a component setup or an effect scope.`,
     );
   }
+}
+
+/**
+ * Fills the cache of `client` with the `state` of `dehydrate()`, such as `readServerState()`. A page
+ * without server HTML has no state, and `client` then stays as it is.
+ */
+export function hydrate(client: CoreQueryClient, state: unknown, options?: HydrateOptions): void {
+  if (state) coreHydrate(client, state as DehydratedState, options);
 }

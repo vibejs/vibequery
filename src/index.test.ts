@@ -35,4 +35,10 @@ describe('public entry', () => {
     expect(typeof skipToken).toBe('symbol');
     client.clear();
   });
+
+  it('hydrates nothing on a page without server state', () => {
+    const client = new QueryClient();
+    hydrate(client, undefined);
+    expect(client.getQueryCache().getAll()).toEqual([]);
+  });
 });

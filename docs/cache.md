@@ -24,7 +24,8 @@ that value and refetches when it is stale.
 Query Core treats the environment as a server. Tests in this repository force
 `environmentManager.setIsServer(() => false)` because Node evaluates that flag at import time.
 
-`dehydrate` and `hydrate` are re-exported for passing a cache between requests. Focus and online
+`dehydrate` and `hydrate` pass the cache of a [server render](./server-rendering.md) to the browser.
+Focus and online
 state are process-wide managers from Query Core. Reset them between tests if a test changes them.
 
 Import `QueryClient` and `QueryCache` from `@usevibejs/query`. Those of `@tanstack/query-core` do not

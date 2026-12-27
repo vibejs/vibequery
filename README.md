@@ -74,6 +74,7 @@ Production bundles that never import the devtools or contract entries do not inc
 - [Optimistic updates](docs/optimistic.md)
 - [Invalidation](docs/invalidation.md)
 - [Contract clients](docs/contract.md)
+- [Server rendering](docs/server-rendering.md)
 - [TypeScript](docs/typescript.md)
 - [Common mistakes](docs/mistakes.md)
 - [Coming from TanStack Query](docs/migration.md)
