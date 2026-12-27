@@ -24,6 +24,9 @@ const ZERO_ARG_GETTER_FIELDS: ReadonlySet<string> = new Set([
   'staleTime',
 ]);
 
+/** Keys are hashed as JSON, which drops functions, so a getter at any depth of a key is read. */
+const KEY_FIELDS: ReadonlySet<string> = new Set(['mutationKey', 'queryKey']);
+
 function isPlainRecord(value: object): value is Record<string, unknown> {
   const proto: unknown = Object.getPrototypeOf(value);
   return proto === Object.prototype || proto === null;
@@ -45,19 +48,25 @@ function readGetter(field: string, getter: () => unknown): unknown {
  * reads options subscribes to the refs they touch. `queryFn` is never called here.
  */
 export function cloneDeepUnref(value: unknown, field?: string): unknown {
+  const keyField = field !== undefined && KEY_FIELDS.has(field) ? field : undefined;
   if (isRef(value)) return cloneDeepUnref(value.value, field);
   if (typeof value === 'function') {
     if (field !== undefined && ZERO_ARG_GETTER_FIELDS.has(field) && value.length === 0) {
       const getter = value as () => unknown;
       return cloneDeepUnref(readGetter(field, getter), field);
     }
+    if (keyField !== undefined) {
+      throw new VibeQueryError(
+        `VibeQuery: \`${keyField}\` contains a function with a parameter, which cannot be part of a key. Pass a value, a ref, or a getter without parameters.`,
+      );
+    }
     return value;
   }
   if (typeof value !== 'object' || value === null) return value;
-  if (Array.isArray(value)) return value.map((item) => cloneDeepUnref(item));
+  if (Array.isArray(value)) return value.map((item) => cloneDeepUnref(item, keyField));
   if (!isPlainRecord(value)) return value;
   const copy: Record<string, unknown> = {};
-  for (const key of Object.keys(value)) copy[key] = cloneDeepUnref(value[key], key);
+  for (const key of Object.keys(value)) copy[key] = cloneDeepUnref(value[key], keyField ?? key);
   return copy;
 }
 

@@ -9,9 +9,10 @@ const user = useQuery({
 });
 ```
 
-`queryKey` must be an array. Refs nested in the array are part of the key. Changing the key updates
-the observer and fetches the new entry. The previous request is aborted when its `queryFn` read
-`context.signal`.
+`queryKey` must be an array. Refs and getters without parameters, such as `() => props.id`, are part
+of the key with their current value, at any depth of the array. A function with a parameter in a key
+is an error. Changing the key updates the observer and fetches the new entry. The previous request is
+aborted when its `queryFn` read `context.signal`.
 
 ## Status
 

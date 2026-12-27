@@ -1,4 +1,11 @@
-import { skipToken, useInfiniteQuery, useMutation, useQuery, queryOptions } from './index.ts';
+import {
+  QueryClient,
+  queryOptions,
+  skipToken,
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+} from './index.ts';
 
 const selected = useQuery({
   queryKey: ['user'] as const,
@@ -20,6 +27,13 @@ const named = queryOptions({
 });
 const fromOptions = useQuery(named);
 const id: number | undefined = fromOptions.data?.id;
+const fetched: Promise<{ id: number }> = new QueryClient().fetchQuery(named);
+
+const fromGetter = useQuery({
+  queryKey: () => ['user', id],
+  queryFn: async () => 1,
+});
+const count: number | undefined = fromGetter.data;
 
 const skipped = useQuery({
   queryKey: ['skipped'] as const,
@@ -50,6 +64,8 @@ useQuery({
 void name;
 void ready;
 void id;
+void fetched;
+void count;
 void skippedData;
 void title;
 void first;
