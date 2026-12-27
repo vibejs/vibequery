@@ -46,11 +46,11 @@ export function useInfiniteQuery<
     (resolved) => {
       assertQueryKey('useInfiniteQuery', resolved as { queryKey?: QueryKey });
       if (!Object.hasOwn(resolved, 'initialPageParam')) {
-        throw new VibeQueryError('useInfiniteQuery() requires initialPageParam.');
+        throw new VibeQueryError('QUERY003', 'useInfiniteQuery() requires initialPageParam.');
       }
       const next = resolved.getNextPageParam;
       if (typeof next !== 'function') {
-        throw new VibeQueryError('useInfiniteQuery() requires getNextPageParam.');
+        throw new VibeQueryError('QUERY003', 'useInfiniteQuery() requires getNextPageParam.');
       }
     },
   );

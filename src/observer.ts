@@ -87,6 +87,6 @@ function expose<TResult extends object>(
 /** Requires an array `queryKey` before an observer is allowed to subscribe. */
 export function assertQueryKey(hook: string, options: { readonly queryKey?: QueryKey }): void {
   if (!Array.isArray(options.queryKey)) {
-    throw new VibeQueryError(`${hook}() requires queryKey to be an array.`);
+    throw new VibeQueryError('QUERY003', `${hook}() requires queryKey to be an array.`);
   }
 }

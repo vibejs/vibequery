@@ -36,7 +36,8 @@ function readGetter(field: string, getter: () => unknown): unknown {
   const result = getter();
   if (result instanceof Promise) {
     throw new VibeQueryError(
-      `VibeQuery: \`${field}\` must be synchronous. Read reactive values in the option getter and do asynchronous work in queryFn or mutationFn.`,
+      'QUERY004',
+      `\`${field}\` must be synchronous. Read reactive values in the option getter and do asynchronous work in queryFn or mutationFn.`,
     );
   }
   return result;
@@ -57,7 +58,8 @@ export function cloneDeepUnref(value: unknown, field?: string): unknown {
     }
     if (keyField !== undefined) {
       throw new VibeQueryError(
-        `VibeQuery: \`${keyField}\` contains a function with a parameter, which cannot be part of a key. Pass a value, a ref, or a getter without parameters.`,
+        'QUERY005',
+        `\`${keyField}\` contains a function with a parameter, which cannot be part of a key. Pass a value, a ref, or a getter without parameters.`,
       );
     }
     return value;
@@ -83,11 +85,12 @@ export function resolveOptions(source: unknown): Record<string, unknown> {
   const resolved = cloneDeepUnref(toValue(source as MaybeRefOrGetter<unknown>));
   if (isThenable(resolved)) {
     throw new VibeQueryError(
-      'VibeQuery: options must be synchronous. Read reactive values in the option getter and do asynchronous work in queryFn or mutationFn.',
+      'QUERY004',
+      'The options must be synchronous. Read reactive values in the option getter and do asynchronous work in queryFn or mutationFn.',
     );
   }
   if (typeof resolved !== 'object' || resolved === null || Array.isArray(resolved)) {
-    throw new VibeQueryError('VibeQuery: options must be an object, a ref, or a getter.');
+    throw new VibeQueryError('QUERY003', 'The options must be an object, a ref, or a getter.');
   }
   return resolved as Record<string, unknown>;
 }

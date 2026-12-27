@@ -23,6 +23,7 @@
     "dist",
     "devtools/QueryDevtools.vibe",
     "docs",
+    "errors.json",
     "CHANGELOG.md",
     "README.md",
     "LICENSE",
@@ -96,6 +97,7 @@
   },
   "packageManager": "pnpm@12.14.0",
   "vibejs": {
-    "sfc": true
+    "sfc": true,
+    "errors": "./errors.json"
   }
 }

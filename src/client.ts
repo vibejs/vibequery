@@ -83,12 +83,14 @@ export function useQueryClient(override?: QueryClient): QueryClient {
   if (override) return override;
   if (!hasInjectionContext()) {
     throw new VibeQueryError(
+      'QUERY002',
       'useQueryClient() must run inside a component setup or app.runWithContext() after createVibeQueryPlugin() is installed.',
     );
   }
   const client = inject(queryClientKey, null);
   if (!client) {
     throw new VibeQueryError(
+      'QUERY001',
       'No QueryClient was provided. Install createVibeQueryPlugin() with app.use().',
     );
   }
@@ -99,6 +101,7 @@ export function useQueryClient(override?: QueryClient): QueryClient {
 export function assertScope(hook: string): void {
   if (!getCurrentScope()) {
     throw new VibeQueryError(
+      'QUERY002',
       `${hook}() must be called inside a component setup or an effect scope.`,
     );
   }

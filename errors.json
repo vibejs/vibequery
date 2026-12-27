@@ -1,0 +1,49 @@
+{
+  "QUERY001": {
+    "title": "No query client",
+    "message": "No QueryClient was provided.",
+    "fixes": [
+      "Install the plugin on the app: `app.use(createVibeQueryPlugin())`.",
+      "In a test, pass the plugin to `mount()`: `{ plugins: [createVibeQueryPlugin()] }`."
+    ],
+    "docs": "https://github.com/vibejs/vibequery/blob/main/docs/cache.md"
+  },
+  "QUERY002": {
+    "title": "Composable called outside setup",
+    "message": "A composable of VibeQuery was called where it has no component and no effect scope.",
+    "fixes": [
+      "Call the composable in `<script setup>`, or in a composable that `<script setup>` calls.",
+      "In an event handler or a function that runs later, use the client that setup got from `useQueryClient()`: `client.fetchQuery()`, `client.invalidateQueries()`.",
+      "Outside a component, call it in `app.runWithContext()`, inside an `effectScope()`."
+    ],
+    "docs": "https://github.com/vibejs/vibequery/blob/main/docs/concepts.md"
+  },
+  "QUERY003": {
+    "title": "Missing or wrong option",
+    "message": "A composable got options that it cannot use. The message names the option.",
+    "fixes": [
+      "Give each query an array as its `queryKey`: `['user', id]`.",
+      "Give `useInfiniteQuery()` an `initialPageParam` and a `getNextPageParam`.",
+      "Give `useQueries()` an array of queries in `queries`."
+    ],
+    "docs": "https://github.com/vibejs/vibequery/blob/main/docs/api.md"
+  },
+  "QUERY004": {
+    "title": "Asynchronous option",
+    "message": "An option, or the getter that returns the options, gave a promise.",
+    "fixes": [
+      "Load data in `queryFn` or `mutationFn`. They may return a promise.",
+      "Read a value that another query loads from that query, and set `enabled` to wait for it."
+    ],
+    "docs": "https://github.com/vibejs/vibequery/blob/main/docs/mistakes.md"
+  },
+  "QUERY005": {
+    "title": "Function in a key",
+    "message": "A key contains a function with a parameter, which cannot be a part of a key.",
+    "fixes": [
+      "Put the value in the key that the function gives.",
+      "To follow a changing value, put a ref or a getter without parameters in the key: `['user', () => props.id]`."
+    ],
+    "docs": "https://github.com/vibejs/vibequery/blob/main/docs/queries.md"
+  }
+}

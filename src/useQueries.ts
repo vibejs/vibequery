@@ -51,7 +51,7 @@ export function useQueries(source: MaybeRefOrGetter<UseQueriesOptions<unknown>>)
   const read = (): { queries: AnyOptions[]; combine?: UseQueriesOptions<unknown>['combine'] } => {
     const resolved = toValue(source);
     if (typeof resolved !== 'object' || resolved === null || !Array.isArray(resolved.queries)) {
-      throw new VibeQueryError('useQueries() requires a queries array.');
+      throw new VibeQueryError('QUERY003', 'useQueries() requires a queries array.');
     }
     const queries = resolved.queries.map((query) => {
       const options = cloneDeepUnref(toValue(query));
@@ -60,7 +60,10 @@ export function useQueries(source: MaybeRefOrGetter<UseQueriesOptions<unknown>>)
           ? options.queryKey
           : undefined;
       if (typeof options !== 'object' || options === null || !Array.isArray(queryKey)) {
-        throw new VibeQueryError('useQueries() requires every query to have an array queryKey.');
+        throw new VibeQueryError(
+          'QUERY003',
+          'useQueries() requires every query to have an array queryKey.',
+        );
       }
       return options as AnyOptions;
     });
