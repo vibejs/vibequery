@@ -39,7 +39,7 @@ export function optimisticMutation<
   TError = DefaultError,
 >(
   options: OptimisticMutationOptions<TData, TVariables, TQuery>,
-): MutationObserverOptions<TData, TError, TVariables, OptimisticContext<TQuery>> {
+): MutationObserverOptions<TData, NoInfer<TError>, TVariables, OptimisticContext<TQuery>> {
   const keyFor = (variables: TVariables): QueryKey =>
     typeof options.queryKey === 'function' ? options.queryKey(variables) : options.queryKey;
   const restored = new WeakSet<object>();

@@ -300,26 +300,39 @@ describe('useMutation', () => {
     },
   );
 
-  it.each(['onError', 'onSettled'])('rolls back when the caller replaces %s', async (name) => {
+  it('rolls back when the caller replaces onError or onSettled', async () => {
     const client = createTestClient();
     client.setQueryData(['name'], 'old');
-    const callback = vi.fn<() => void>();
-    const mutation = mountQuery(
-      () =>
-        useMutation({
-          ...optimisticMutation<string, string, string>({
+    const seen: string[] = [];
+    const refuse = (name: string): Promise<string> => Promise.reject(new Error(`no ${name}`));
+    const mounted = mountQuery(
+      () => ({
+        first: useMutation({
+          ...optimisticMutation({
             queryClient: client,
             queryKey: ['name'],
-            mutationFn: () => Promise.reject(new Error('refused')),
-            update: (_current, value) => value,
+            mutationFn: refuse,
+            update: (_current, name) => name,
           }),
-          [name]: callback,
+          onError: (error) => seen.push(error.message),
         }),
+        second: useMutation({
+          ...optimisticMutation({
+            queryClient: client,
+            queryKey: ['name'],
+            mutationFn: refuse,
+            update: (_current, name) => name,
+          }),
+          onSettled: () => seen.push('settled'),
+        }),
+      }),
       client,
     );
-    await expect(mutation.result.mutateAsync('new')).rejects.toThrow('refused');
-    expect(callback).toHaveBeenCalledOnce();
+    await expect(mounted.result.first.mutateAsync('a')).rejects.toThrow('no a');
     expect(client.getQueryData(['name'])).toBe('old');
-    mutation.unmount();
+    await expect(mounted.result.second.mutateAsync('b')).rejects.toThrow('no b');
+    expect(client.getQueryData(['name'])).toBe('old');
+    expect(seen).toEqual(['no a', 'settled']);
+    mounted.unmount();
   });
 });
