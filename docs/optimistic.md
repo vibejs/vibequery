@@ -9,7 +9,10 @@ const add = useMutation(
     queryClient: client,
     queryKey: ['todos'],
     mutationFn: createTodo,
-    update: (current, title) => [...(current ?? []), { id: -1, title, done: false }],
+    update: (current: Todo[] | undefined, title) => [
+      ...(current ?? []),
+      { id: -1, title, done: false },
+    ],
   }),
 );
 ```
@@ -27,7 +30,10 @@ const add = useMutation({
     queryClient: client,
     queryKey: ['todos'],
     mutationFn: createTodo,
-    update: (current, title) => [...(current ?? []), { id: -1, title, done: false }],
+    update: (current: Todo[] | undefined, title) => [
+      ...(current ?? []),
+      { id: -1, title, done: false },
+    ],
   }),
   onError: (error) => showToast(error.message),
 });
