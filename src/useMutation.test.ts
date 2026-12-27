@@ -43,6 +43,26 @@ describe('useMutation', () => {
     mounted.unmount();
   });
 
+  it('does not run an effect again because it called a command', async () => {
+    let runs = 0;
+    const mounted = mountQuery(() => {
+      useIsMutating();
+      const list = useQuery({ queryKey: ['todos'], queryFn: async () => 1 });
+      const save = useMutation({ mutationFn: async (value: number) => value });
+      watchEffect(() => {
+        runs += 1;
+        if (runs > 5) return;
+        void save.mutate(runs);
+        void list.refetch();
+      });
+      return save;
+    });
+    await settle();
+    expect(mounted.result.data).toBe(1);
+    expect(runs).toBe(1);
+    mounted.unmount();
+  });
+
   it('keeps every in-flight mutation visible and records the error', async () => {
     const gates = [deferred<string>(), deferred<string>()];
     let started = 0;
@@ -256,25 +276,5 @@ describe('useMutation', () => {
     expect(client.getQueryData(['item'])).toBe('server');
     query.unmount();
     mutation.unmount();
-  });
-
-  it('does not run an effect again because it called a command', async () => {
-    let runs = 0;
-    const mounted = mountQuery(() => {
-      useIsMutating();
-      const list = useQuery({ queryKey: ['todos'], queryFn: async () => 1 });
-      const save = useMutation({ mutationFn: async (value: number) => value });
-      watchEffect(() => {
-        runs += 1;
-        if (runs > 5) return;
-        void save.mutate(runs);
-        void list.refetch();
-      });
-      return save;
-    });
-    await settle();
-    expect(mounted.result.data).toBe(1);
-    expect(runs).toBe(1);
-    mounted.unmount();
   });
 });
