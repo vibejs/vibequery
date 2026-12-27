@@ -5,6 +5,7 @@ const Profile = v.object({ id: v.string(), name: v.string(), role: v.string() })
 
 export const directory = defineContract('/directory', {
   one: get('/:id', {
+    access: 'public',
     response: Profile,
     errors: { PERSON_NOT_FOUND: 404 },
   }),

@@ -13,7 +13,7 @@ const responseSchema = {
 };
 
 const users = defineContract('/users', {
-  one: get('/:id', { response: responseSchema }),
+  one: get('/:id', { access: 'public', response: responseSchema }),
 });
 
 function json(body: unknown, status = 200, contentType = 'application/json'): Response {

@@ -86,7 +86,7 @@ export function useQueryClient(override?: QueryClient): QueryClient {
       'useQueryClient() must run inside a component setup or app.runWithContext() after createVibeQueryPlugin() is installed.',
     );
   }
-  const client = inject(queryClientKey);
+  const client = inject(queryClientKey, null);
   if (!client) {
     throw new VibeQueryError(
       'No QueryClient was provided. Install createVibeQueryPlugin() with app.use().',
