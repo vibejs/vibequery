@@ -4,11 +4,14 @@
 for imperative work:
 
 ```ts
-await client.prefetchQuery({ queryKey: ['user', id], queryFn: fetchUser });
-client.setQueryData(['user', id], next);
+await client.prefetchQuery({
+  queryKey: ['user', id.value],
+  queryFn: ({ signal }) => fetchUser(id.value, signal),
+});
+client.setQueryData(['user', id.value], next);
 await client.invalidateQueries({ queryKey: ['user'] });
-await client.cancelQueries({ queryKey: ['user', id] });
-const data = client.getQueryData(['user', id]);
+await client.cancelQueries({ queryKey: ['user', id.value] });
+const data = client.getQueryData(['user', id.value]);
 ```
 
 `invalidateQueries` marks matching queries stale and refetches the active ones.

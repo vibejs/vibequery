@@ -22,6 +22,8 @@
   "files": [
     "dist",
     "devtools/QueryDevtools.vibe",
+    "docs",
+    "CHANGELOG.md",
     "README.md",
     "LICENSE",
     "THIRD-PARTY-NOTICES.md"
@@ -52,7 +54,7 @@
   },
   "scripts": {
     "build": "tsdown",
-    "typecheck": "pnpm build && tsc --noEmit && pnpm --dir examples/gallery typecheck",
+    "typecheck": "pnpm build && tsc --noEmit && pnpm --dir examples/gallery typecheck && node scripts/check-docs.ts",
     "lint": "oxlint --deny-warnings",
     "fmt": "oxfmt",
     "test": "vitest run --project unit --project components",
