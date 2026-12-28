@@ -4,6 +4,7 @@ import {
   shallowReadonly,
   shallowRef,
   toValue,
+  triggerRef,
   watch,
   type MaybeRefOrGetter,
 } from '@usevibejs/ui';
@@ -70,7 +71,7 @@ export function useQueries(source: MaybeRefOrGetter<UseQueriesOptions<unknown>>)
   combine = initial.combine;
   const observer = new QueriesObserver(client, initial.queries, { combine });
   const unsubscribe = observer.subscribe(() => {
-    version.value += 1;
+    triggerRef(version);
   });
   onScopeDispose(unsubscribe);
 
@@ -79,7 +80,7 @@ export function useQueries(source: MaybeRefOrGetter<UseQueriesOptions<unknown>>)
     (next) => {
       combine = next.combine;
       observer.setQueries(next.queries, { combine });
-      version.value += 1;
+      triggerRef(version);
     },
     { flush: 'sync' },
   );
