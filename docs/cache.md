@@ -1,6 +1,7 @@
 # Cache
 
-`QueryClient` is re-exported from Query Core. Use it for imperative work:
+`QueryClient` is the client of Query Core. Its keys may hold refs and getters, as in `useQuery`. Use it
+for imperative work:
 
 ```ts
 await client.prefetchQuery({ queryKey: ['user', id], queryFn: fetchUser });
@@ -23,5 +24,5 @@ Query Core treats the environment as a server. Tests in this repository force
 `dehydrate` and `hydrate` are re-exported for passing a cache between requests. Focus and online
 state are process-wide managers from Query Core. Reset them between tests if a test changes them.
 
-Import `QueryClient` from `@usevibejs/query`. A second copy of `@tanstack/query-core` would make
-`instanceof` checks fail.
+Import `QueryClient` and `QueryCache` from `@usevibejs/query`. Those of `@tanstack/query-core` do not
+read refs in keys, and a second copy of that package would make `instanceof` checks fail.

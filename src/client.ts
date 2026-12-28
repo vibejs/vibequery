@@ -5,8 +5,36 @@ import {
   type InjectionKey,
   type Plugin,
 } from '@usevibejs/ui';
-import { QueryClient, type QueryClientConfig } from '@tanstack/query-core';
+import {
+  QueryCache as CoreQueryCache,
+  QueryClient as CoreQueryClient,
+  type QueryClientConfig,
+  type QueryFilters,
+} from '@tanstack/query-core';
 import { VibeQueryError } from './errors.ts';
+import { cloneDeepUnref } from './resolve.ts';
+
+/** Query Core's cache. The key in its filters may hold refs and getters, as in `useQuery`. */
+export class QueryCache extends CoreQueryCache {
+  override find: CoreQueryCache['find'] = (filters) =>
+    super.find(cloneDeepUnref(filters) as typeof filters);
+
+  override findAll: CoreQueryCache['findAll'] = (filters) =>
+    super.findAll(cloneDeepUnref(filters) as QueryFilters | undefined);
+}
+
+/** Query Core's client. The query keys that it takes may hold refs and getters, as in `useQuery`. */
+export class QueryClient extends CoreQueryClient {
+  constructor(config: QueryClientConfig = {}) {
+    super({ ...config, queryCache: config.queryCache ?? new QueryCache() });
+  }
+
+  override defaultQueryOptions: CoreQueryClient['defaultQueryOptions'] = (options) =>
+    super.defaultQueryOptions({
+      ...options,
+      queryKey: cloneDeepUnref(options.queryKey, 'queryKey') as typeof options.queryKey,
+    });
+}
 
 /** App-level key for the `QueryClient` installed by {@link createVibeQueryPlugin}. */
 export const queryClientKey: InjectionKey<QueryClient> = Symbol('vibequery.QueryClient');
@@ -20,7 +48,7 @@ export interface VibeQueryPluginOptions {
 }
 
 function createClient(options: QueryClient | VibeQueryPluginOptions): QueryClient {
-  if (options instanceof QueryClient) return options;
+  if (options instanceof CoreQueryClient) return options;
   return options.queryClient ?? new QueryClient(options.queryClientConfig);
 }
 

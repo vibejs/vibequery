@@ -1,6 +1,8 @@
 export { VibeQueryError } from './errors.ts';
 export {
   createVibeQueryPlugin,
+  QueryCache,
+  QueryClient,
   queryClientKey,
   useQueryClient,
   type VibeQueryPluginOptions,
@@ -24,8 +26,6 @@ export {
   MutationCache,
   MutationObserver,
   QueriesObserver,
-  QueryCache,
-  QueryClient,
   QueryObserver,
   dehydrate,
   focusManager,

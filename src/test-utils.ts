@@ -1,7 +1,7 @@
 import { createApp, nextTick, type Plugin } from '@usevibejs/ui';
 import { flushPromises, mountComposable } from '@usevibejs/ui/testing';
-import { QueryClient, type QueryClientConfig } from '@tanstack/query-core';
-import { createVibeQueryPlugin } from './client.ts';
+import type { QueryClientConfig } from '@tanstack/query-core';
+import { createVibeQueryPlugin, QueryClient } from './client.ts';
 
 export interface MountedQuery<T> {
   readonly client: QueryClient;
