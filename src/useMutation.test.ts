@@ -257,4 +257,82 @@ describe('useMutation', () => {
     query.unmount();
     mutation.unmount();
   });
+
+  it.each([true, false])(
+    'removes an optimistic value that was never saved (invalidate: %s)',
+    async (invalidate) => {
+      const client = createTestClient();
+      client.setQueryData(['todos', 1], 'saved');
+      const gate = deferred<string>();
+      const query = mountQuery(
+        () =>
+          useQuery({
+            queryKey: ['todos'],
+            queryFn: (): Promise<string[]> => Promise.reject(new Error('offline')),
+          }),
+        client,
+      );
+      await settle();
+      const mutation = mountQuery(
+        () =>
+          useMutation(
+            optimisticMutation<string, string, string[]>({
+              queryClient: client,
+              queryKey: ['todos'],
+              mutationFn: () => gate.promise,
+              update: (current, title) => [...(current ?? []), title],
+              invalidate,
+            }),
+          ),
+        client,
+      );
+      const saving = mutation.result.mutateAsync('new');
+      await settle();
+      expect(query.result.data).toEqual(['new']);
+      gate.reject(new Error('refused'));
+      await expect(saving).rejects.toThrow('refused');
+      await settle();
+      expect(query.result.data).toBeUndefined();
+      expect(query.result.error).toEqual(new Error('offline'));
+      expect(client.getQueryData(['todos', 1])).toBe('saved');
+      query.unmount();
+      mutation.unmount();
+    },
+  );
+
+  it('rolls back when the caller replaces onError or onSettled', async () => {
+    const client = createTestClient();
+    client.setQueryData(['name'], 'old');
+    const seen: string[] = [];
+    const refuse = (name: string): Promise<string> => Promise.reject(new Error(`no ${name}`));
+    const mounted = mountQuery(
+      () => ({
+        first: useMutation({
+          ...optimisticMutation({
+            queryClient: client,
+            queryKey: ['name'],
+            mutationFn: refuse,
+            update: (_current, name) => name,
+          }),
+          onError: (error) => seen.push(error.message),
+        }),
+        second: useMutation({
+          ...optimisticMutation({
+            queryClient: client,
+            queryKey: ['name'],
+            mutationFn: refuse,
+            update: (_current, name) => name,
+          }),
+          onSettled: () => seen.push('settled'),
+        }),
+      }),
+      client,
+    );
+    await expect(mounted.result.first.mutateAsync('a')).rejects.toThrow('no a');
+    expect(client.getQueryData(['name'])).toBe('old');
+    await expect(mounted.result.second.mutateAsync('b')).rejects.toThrow('no b');
+    expect(client.getQueryData(['name'])).toBe('old');
+    expect(seen).toEqual(['no a', 'settled']);
+    mounted.unmount();
+  });
 });
